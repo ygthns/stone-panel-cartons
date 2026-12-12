@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none';">
+<title>Rounding by batch | Stone panel arithmetic</title>
+<meta name="description" content="An interactive lab for comparing independent cartons, shared whole panels and pooled area using exact integers.">
+<link rel="canonical" href="https://ygthns.github.io/stone-panel-cartons/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.54 system-ui,-apple-system,sans-serif}button,input{font:inherit}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1.5px}a:hover{color:var(--accent)}button{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--line);padding:8px 13px;border-radius:9px;font-weight:600;font-size:14px;transition:background .15s}button:hover{background:var(--pale)}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{width:min(1100px,92%);margin:auto;padding-bottom:30px}nav,.row,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:24px 0;border-bottom:1px solid var(--line)}.stamp{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,5.4vw,68px);font-weight:520;letter-spacing:-.048em;line-height:1.02;margin:14px 0 18px;max-width:21ch}header{padding:36px 0 26px}header p{max-width:70ch;font-size:clamp(16px,2vw,19px);color:var(--muted)}h2{font-size:22px;letter-spacing:-.023em;line-height:1.25;margin:0 0 12px}h3{font-size:16px;line-height:1.4}section,aside{background:var(--paper);padding:clamp(17px,2.4vw,28px);border:1px solid var(--line);border-radius:19px;min-width:0}section + section{margin-top:16px}aside{background:var(--ink);color:var(--paper)}.study{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:16px}.study p+p{margin-top:14px}.muted,small,footer{color:var(--muted)}small,footer,.note{font-size:14px}.note{padding:12px 14px;background:var(--pale);border-radius:10px}code,pre,output{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}pre{margin:12px 0;white-space:pre-wrap}footer{margin:22px 0 5px;line-height:1.65;border-top:1px solid var(--line);padding-top:18px}footer p+p{margin-top:8px}strong{font-weight:680}.subtitle{font-size:13px;letter-spacing:.02em;font-weight:650;text-transform:uppercase;color:var(--muted)}#root{overflow-wrap:anywhere}
+@media(max-width:710px){.study{grid-template-columns:1fr}nav{padding:16px 0}header{padding:24px 0 20px}button{font-size:13px;padding:8px 9px}.stamp{font-size:11px}nav .stamp{max-width:52%}}
+:root{--bg:#f6f2e8;--paper:#fffef9;--ink:#233832;--muted:#58655d;--line:#d5d9cf;--accent:#9a4324;--pale:#f6e7d9}
+h1{font-family:Georgia,serif}#sliders{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}output{font-weight:bold;font-size:17px;color:var(--accent)}input{width:100%;margin:8px 0 4px;accent-color:var(--accent);height:24px}.vis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{border-radius:14px;background:var(--bg);padding:18px}.tile h3{min-height:2.8em}.tile p{font-size:14px}.digit{font:48px/1.1 Georgia}.metric{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:8px 0}.pack{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border:1px solid #5e7869;padding:3px;border-radius:4px;height:17px}.pack i{border-radius:1px;background:#246052}.pack i.empty{background:repeating-linear-gradient(120deg,#f1ebe2,#f1ebe2 3px,#b0afa2 3px,#b0afa2 4px)}.boxes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0}.eq{display:block;color:#79401f;margin-top:12px}.step{padding:6px 0}.sample{margin:18px 0 0;color:var(--muted);font-size:14px}.deep{margin:12px 0;font:21px Georgia}aside pre{background:#334c43;padding:13px;border-radius:9px;color:#ffe7c0}
+@media(max-width:710px){#sliders,.vis{grid-template-columns:1fr;gap:13px}.tile h3{min-height:0}.tile{padding:14px}.digit{font-size:37px}.boxes{grid-template-columns:repeat(3,1fr)}.metric{margin:4px 0}}
+</style>
+</head>
+<body>
+<main>
+<nav><span class="stamp" id="series"></span><div class="actions"><button id="en" lang="en">English</button><button id="tr" lang="tr">Türkçe</button></div></nav>
+<header><div class="stamp" id="subject"></div><h1 id="headline">Rounding by batch | Stone panel arithmetic</h1><p id="intro">An interactive lab for comparing independent cartons, shared whole panels and pooled area using exact integers.</p></header>
+<div id="root"></div>
+<footer><p id="credit">The <a href="https://www.marmix.com.tr/en/sonic-leylak.html">Marmix Sonic Leylak catalogue entry</a> supplies the example face size of 14 × 28 cm and the carton size of five. The three grouping policies are teaching examples.</p><p><a href="https://github.com/ygthns/stone-panel-cartons" id="github">GitHub · stone-panel-cartons</a></p><p id="privacy"></p></footer>
+<noscript>Enable JavaScript to try the examples. Örnekleri denemek için JavaScript’i etkinleştirin.</noscript>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let lang = navigator.language.toLowerCase().startsWith('tr') ? 'tr' : 'en';
+const t = (en,tr) => lang === 'tr' ? tr : en;
+const n = value => value.toLocaleString(t('en-US','tr-TR'));
+function language(next) {
+  lang=next;
+  document.documentElement.lang=lang;
+  for (const key of ['en','tr']) el(key).setAttribute('aria-pressed',String(lang===key));
+  el('series').textContent=t('Applied computing / 01','Uygulamalı hesaplama / 01');
+  el('privacy').textContent=t('Fictional examples run in your browser. Nothing is uploaded or saved by this page. Prepared with AI assistance.','Kurgusal örnekler tarayıcınızda çalışır. Bu sayfa veri göndermez veya kaydetmez. Yapay zekâ desteğiyle hazırlandı.');
+  draw();
+}
+el('en').onclick=()=>language('en');
+el('tr').onclick=()=>language('tr');
+const model={count:4,width:350};
+function batches(count,width){
+  const ceil=(x,y)=>Math.floor((x+y-1)/y);
+  const area=width*140;
+  const one=ceil(area,39200);
+  const full=count*one;
+  const pooled=ceil(area*count,39200);
+  return [[full,count*ceil(one,5)],[full,ceil(full,5)],[pooled,ceil(pooled,5)]];
+}
+function draw(){
+  el('subject').textContent=t('Integer arithmetic · grouping','Tam sayılar · gruplama');
+  el('headline').textContent=t('When should you round up?','Yukarı yuvarlama hangi adımda yapılmalı?');
+  el('intro').textContent=t('Four identical strips can represent one, two or four cartons. Keep the geometry fixed and change what can move between jobs.','Birbirinin aynı dört şerit için bir, iki ya da dört kutu hesaplanabilir. Ölçüleri sabit tutup işler arasında nelerin paylaşılabildiğine bakın.');
+  el('credit').innerHTML=t('The <a href="https://www.marmix.com.tr/en/sonic-leylak.html">Marmix Sonic Leylak catalogue entry</a> supplies the example face size of 14 × 28 cm and the carton size of five. The three grouping policies are teaching examples.','Örnekteki 14 × 28 cm yüzey ölçüsü ile kutu başına beş parça bilgisi <a href="https://www.marmix.com.tr/sonic-leylak.html">Marmix Sonic Leylak kataloğundan</a> alındı. Üç gruplama kuralı eğitim amacıyla oluşturuldu.');
+  el('root').innerHTML=`
+    <section>
+      <div class="row"><h2>${t('Set the batch','Grubu seçin')}</h2>
+      <div class="actions"><button id="example">${t('Three outcomes','Üç sonuç')}</button><button id="edge">${t('At capacity','Tam kapasite')}</button><button id="plus">+1 mm</button></div></div>
+      <div id="sliders">${[['count',t('Number of strips','Şerit sayısı'),1,8],['width',t('Width per strip','Her şeridin eni'),70,1680]].map(([key,label,min,max])=>`
+      <div><div class="row"><label for="${key}">${label}</label><output for="${key}" id="${key}Out"></output></div><input type="range" id="${key}" min="${min}" max="${max}" step="1" value="${model[key]}"></div>`).join('')}</div>
+      <div id="figures" aria-live="polite" aria-atomic="true"></div>
+      <p class="sample">${t('Each outlined box holds five pieces. Solid cells show nominal pieces, hatched cells show spare whole pieces. Cartons with the same policy are drawn together.','Her kutu beş parça alır. Dolu hücreler hesaplanan adedi, taralı hücreler artan tam parçaları gösterir. Aynı kurala ait kutular birlikte çizilir.')}</p>
+    </section>
+    <div class="study">
+    <section><h2>${t('A test you can predict','Sonucu tahmin edin')}</h2>
+    <p>${t('Choose “At capacity” to set five strips to 280 mm. Each one uses a full 140 × 280 mm face. Five separate deliveries each need a carton. A shared carton can supply all five.','“Tam kapasite” ile beş şeridin enini 280 mm yapın. Her biri 140 × 280 mm boyutunda bir yüzey kullanır. Ayrı teslimatlarda beş kutu gerekir. Birlikte dağıtılırsa tek kutu yeter.')}</p>
+    <p>${t('Now press +1 mm. Each strip crosses a piece boundary. Sharing whole pieces needs ten pieces. Pooling the area gives six. Both fit in two cartons, so the carton count alone hides a four-piece difference.','Şimdi +1 mm düğmesine basın. Her şerit bir parça sınırını aşar. Tam parçalar paylaşılırsa on, alanlar birleştirilirse altı parça çıkar. İki sonuç da iki kutuya sığdığı için yalnız kutu sayısı dört parçalık farkı gizler.')}</p>
+    <p class="note">${t('The area model gives a lower bound. Actual cuts, joints and pattern matching can prevent reuse. A cutting plan must establish what can be shared.','Alan hesabı bir alt sınır verir. Kesim, derz ve desen uyumu yeniden kullanımı kısıtlayabilir. Paylaşılabilen parçalar kesim planında belirlenir.')}</p></section>
+    <aside><h2>${t('The rounding rule','Yuvarlama kuralı')}</h2>
+    <p>${t('Let n be the strip count, S the area of one strip in mm² and F the face area of 39,200 mm². The brackets ⌈ ⌉ round up.','n şerit sayısı, S tek şeridin mm² cinsinden alanı, F ise 39.200 mm² yüzey alanı olsun. ⌈ ⌉ işaretleri yukarı yuvarlar.')}</p>
+    <pre>p = ⌈S / F⌉
+A   n × ⌈p / 5⌉
+B   ⌈n × p / 5⌉
+C   ⌈n × S / (5 × F)⌉</pre>
+    <p>${t('C ≤ B ≤ A. Each extra freedom lets you repeat the previous allocation or improve on it. With whole cartons, rounding pooled pieces first gives the same result as dividing the pooled area by the carton capacity.','C ≤ B ≤ A. Her yeni paylaşım kuralı önceki dağılımı korumaya veya daha az kutu kullanmaya izin verir. Birleşik alanda önce parçaları yukarı yuvarlayıp kutuya çevirmek, alanı doğrudan kutu kapasitesine bölüp yukarı yuvarlamakla aynı sonucu verir.')}</p></aside></div>`;
+  for(const key of ['width','count']) el(key).oninput=e=>{model[key]=Number(e.target.value);refresh()};
+  el('example').onclick=()=>set(4,350);
+  el('edge').onclick=()=>set(5,280);
+  el('plus').onclick=()=>set(model.count,Math.min(1680,model.width+1));
+  refresh();
+}
+function set(count,width){
+  Object.assign(model,{count,width});el('count').value=count;el('width').value=width;refresh();
+}
+function refresh(){
+  const {count,width}=model;
+  el('widthOut').textContent=n(width)+' mm';
+  el('countOut').textContent=count;
+  el('plus').disabled=width===1680;
+  const data=batches(count,width);
+  const labels=[t('A · Separate cartons','A · Ayrı kutular'),t('B · Share whole pieces','B · Tam parçaları paylaş'),t('C · Pool all area','C · Alanları birleştir')];
+  const explanations=[t('Each strip has its own sealed supply.','Her şeride ayrı kutular ayrılır.'),t('Unused whole pieces can move between strips.','Artan tam parçalar diğer şeritlere aktarılır.'),t('Every offcut can be reused perfectly in this ideal model.','Bu ideal modelde kesim artığının tamamı değerlendirilebilir.')];
+  el('figures').innerHTML=`<p class="note">${n(count)} × (${n(width)} × 140 mm) &nbsp; · &nbsp; ${n(count*width*140)} mm² ${t('in total','toplam')}</p>
+   <p class="step"></p><div class="vis">${data.map(([pieces,cartons],index)=>{
+    let boxes='';
+    for(let b=0;b<cartons;b++){
+      const used=index===0?Math.min(5,Math.max(0,pieces/count-5*(b%(cartons/count)))):Math.min(5,pieces-b*5);
+      boxes+='<div class="pack">'+'<i></i>'.repeat(used)+'<i class="empty"></i>'.repeat(5-used)+'</div>';
+    }
+    return `<div class="tile"><h3>${labels[index]}</h3><div class="metric"><span class="digit">${cartons}</span> ${t(cartons===1?'carton':'cartons','kutu')}</div>
+    <p>${pieces} ${t(pieces===1?'piece':'pieces','parça')} · ${5*cartons-pieces} ${t('spare','artan')}</p>
+    <div aria-hidden="true" class="boxes">${boxes}</div><p>${explanations[index]}</p></div>`
+   }).join('')}</div>`;
+}
+language(lang);
+</script>
+</body></html>
